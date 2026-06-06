@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adaptive Malay</title>
+  <meta name="description" content="A fast Malay practice loop that adapts to what you know.">
+  <style>
+    :root {
+      --bg: #0d1110;
+      --panel: #151a18;
+      --panel-2: #101513;
+      --line: #26312d;
+      --text: #f2f7f4;
+      --muted: #aab8b1;
+      --faint: #6f7e76;
+      --green: #31c777;
+      --green-2: #165f3d;
+      --amber: #f2bd4b;
+      --red: #f26d5b;
+      --blue: #6db7ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(49, 199, 119, 0.16), transparent 34%),
+        linear-gradient(315deg, rgba(109, 183, 255, 0.12), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    .wrap {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 20px;
+    }
+
+    .mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--green), #82e5aa);
+      color: #082014;
+      font-weight: 950;
+    }
+
+    .top-note {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: right;
+      max-width: 420px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .hero {
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 680px;
+      margin: 0;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 90%, transparent);
+      border-radius: 8px;
+      box-shadow: 0 18px 55px rgba(0, 0, 0, 0.28);
+    }
+
+    .drill {
+      padding: 24px;
+    }
+
+    .prompt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .bucket {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--green);
+      letter-spacing: 0.08em;
+    }
+
+    .progress {
+      color: var(--faint);
+      font-size: 13px;
+    }
+
+    .card {
+      min-height: 250px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border: 1px solid #2a3932;
+      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01));
+      border-radius: 8px;
+      padding: 26px 18px;
+    }
+
+    .emoji {
+      font-size: 54px;
+      margin-bottom: 12px;
+    }
+
+    .english {
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 1;
+      font-weight: 950;
+      margin-bottom: 10px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .answer {
+      min-height: 30px;
+      margin-top: 18px;
+      font-size: 22px;
+      font-weight: 850;
+    }
+
+    .answer.good { color: var(--green); }
+    .answer.bad { color: var(--red); }
+    .answer.reveal { color: var(--amber); }
+
+    form {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 50px;
+      border: 1px solid #34443d;
+      border-radius: 8px;
+      background: #0b100e;
+      color: var(--text);
+      font-size: 17px;
+      padding: 0 14px;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--green); }
+
+    button {
+      height: 50px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--green);
+      color: #082014;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 0 20px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button.secondary {
+      background: #27332e;
+      color: var(--text);
+    }
+
+    .stats {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid #26312d;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 26px;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .list {
+      display: grid;
+      gap: 8px;
+      max-height: 250px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .word {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #101513;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .word b { color: var(--text); }
+
+    .patterns {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .pattern {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(16, 21, 19, 0.8);
+    }
+
+    .pattern b {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .pattern span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    footer {
+      margin-top: 26px;
+      color: var(--faint);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 840px) {
+      header, main { display: block; }
+      .top-note { text-align: left; margin-top: 10px; }
+      .stats { margin-top: 16px; }
+      .patterns { grid-template-columns: 1fr; }
+      form { flex-direction: column; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><div class="mark">AM</div><div>Adaptive Malay</div></div>
+      <div class="top-note">Static public preview. The full product will add accounts, richer content, phrase drills, and Malay pattern mastery.</div>
+    </header>
+
+    <section class="hero">
+      <h1>Type the Malay.<br>Build real momentum.</h1>
+      <p class="sub">A fast, adaptive drill loop for Malaysian Malay. This preview runs entirely in your browser so you can feel the core mechanic immediately.</p>
+    </section>
+
+    <main>
+      <section class="panel drill">
+        <div class="prompt-row">
+          <div class="bucket" id="bucketLabel">Learning</div>
+          <div class="progress" id="progressLabel">0 mastered</div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="emoji" id="emoji">💧</div>
+            <div class="english" id="english">water</div>
+            <div class="hint">Type the Malay word or phrase</div>
+            <div class="answer" id="answer"></div>
+          </div>
+        </div>
+
+        <form id="form" autocomplete="off">
+          <input id="input" placeholder="Type Malay..." autocapitalize="none" spellcheck="false">
+          <button id="submit" type="submit">Check</button>
+        </form>
+      </section>
+
+      <aside class="panel stats">
+        <div class="stat-grid">
+          <div class="stat"><strong id="learning">0</strong><span>Learning</span></div>
+          <div class="stat"><strong id="learned">0</strong><span>Learned</span></div>
+          <div class="stat"><strong id="mastered">0</strong><span>Mastered</span></div>
+          <div class="stat"><strong id="streak">0</strong><span>Streak</span></div>
+        </div>
+        <button class="secondary" id="reset" type="button">Reset Demo</button>
+        <div class="list" id="wordList"></div>
+      </aside>
+    </main>
+
+    <section class="patterns">
+      <div class="pattern"><b>No conjugation wall</b><span>Malay verbs do not change for person or tense, so progress comes quickly.</span></div>
+      <div class="pattern"><b>Patterns matter</b><span>Future drills will focus on affixes, time markers, questions, possession, and reduplication.</span></div>
+      <div class="pattern"><b>Malaysia first</b><span>V1 targets Standard Malaysian Malay / Bahasa Melayu, not a blended Indonesian course.</span></div>
+    </section>
+
+    <footer>
+      This GitHub Pages preview is intentionally lightweight. The production app will use the AdaptiveMalay Next.js repo for persistence, classrooms, phrase drills, and deeper progress tracking.
+    </footer>
+  </div>
+
+  <script>
+    const words = [
+      ['water', 'air', '💧'], ['rice', 'nasi', '🍚'], ['I / me', 'saya', '👤'],
+      ['you', 'awak', '👉'], ['he / she', 'dia', '🧑'], ['house', 'rumah', '🏠'],
+      ['school', 'sekolah', '🏫'], ['friend', 'kawan', '🤝'], ['food', 'makanan', '🍽️'],
+      ['book', 'buku', '📚'], ['car', 'kereta', '🚗'], ['market', 'pasar', '🧺'],
+      ['money', 'duit', '💵'], ['time', 'masa', '⏰'], ['today', 'hari ini', '📅'],
+      ['tomorrow', 'esok', '🌅'], ['big', 'besar', '📏'], ['small', 'kecil', '🔹'],
+      ['good', 'baik', '👍'], ['new', 'baru', '✨'], ['to eat', 'makan', '🍜'],
+      ['to drink', 'minum', '🥤'], ['to go', 'pergi', '🚶'], ['to come', 'datang', '➡️'],
+      ['to see', 'lihat', '👁️'], ['to speak', 'cakap', '💬'], ['to learn', 'belajar', '🧠'],
+      ['thank you', 'terima kasih', '🙏'], ['please / help', 'tolong', '🙇'], ['sorry', 'maaf', '🤲']
+    ].map((w, i) => ({ id: i + 1, english: w[0], malay: w[1], emoji: w[2] }));
+
+    const key = 'adaptive-malay-pages-demo-v1';
+    let state = loadState();
+    let current = null;
+    let phase = 'answering';
+
+    function loadState() {
+      const saved = localStorage.getItem(key);
+      if (saved) return JSON.parse(saved);
+      return {
+        progress: Object.fromEntries(words.map((word, index) => [word.id, { bucket: index < 12 ? 'learning' : 'unseen', score: 0 }])),
+        streak: 0
+      };
+    }
+
+    function save() {
+      localStorage.setItem(key, JSON.stringify(state));
+    }
+
+    function normalize(value) {
+      return value.trim().toLowerCase().replace(/[.,!?'""]/g, '').replace(/\s+/g, ' ');
+    }
+
+    function counts() {
+      return Object.values(state.progress).reduce((acc, row) => {
+        acc[row.bucket] = (acc[row.bucket] || 0) + 1;
+        return acc;
+      }, { learning: 0, learned: 0, mastered: 0, unseen: 0 });
+    }
+
+    function pick() {
+      const candidates = words.filter(word => state.progress[word.id].bucket !== 'unseen');
+      candidates.sort((a, b) => state.progress[a.id].score - state.progress[b.id].score);
+      const pool = candidates.slice(0, Math.min(8, candidates.length));
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function promoteNewWord() {
+      const c = counts();
+      if (c.learning >= 12) return;
+      const next = words.find(word => state.progress[word.id].bucket === 'unseen');
+      if (next) state.progress[next.id] = { bucket: 'learning', score: 0 };
+    }
+
+    function render() {
+      if (!current) current = pick();
+      const row = state.progress[current.id];
+      const c = counts();
+
+      document.getElementById('bucketLabel').textContent = row.bucket;
+      document.getElementById('progressLabel').textContent = `${c.mastered} mastered`;
+      document.getElementById('emoji').textContent = current.emoji;
+      document.getElementById('english').textContent = current.english;
+      document.getElementById('learning').textContent = c.learning;
+      document.getElementById('learned').textContent = c.learned;
+      document.getElementById('mastered').textContent = c.mastered;
+      document.getElementById('streak').textContent = state.streak;
+
+      const list = words
+        .filter(word => state.progress[word.id].bucket !== 'unseen')
+        .map(word => `<div class="word"><b>${word.malay}</b><span>${word.english}</span></div>`)
+        .join('');
+      document.getElementById('wordList').innerHTML = list;
+    }
+
+    function nextCard() {
+      current = pick();
+      phase = 'answering';
+      document.getElementById('input').value = '';
+      document.getElementById('answer').textContent = '';
+      document.getElementById('answer').className = 'answer';
+      document.getElementById('submit').textContent = 'Check';
+      render();
+      document.getElementById('input').focus();
+    }
+
+    document.getElementById('form').addEventListener('submit', event => {
+      event.preventDefault();
+      if (phase !== 'answering') {
+        nextCard();
+        return;
+      }
+
+      const input = normalize(document.getElementById('input').value);
+      const expected = normalize(current.malay);
+      const row = state.progress[current.id];
+      const answer = document.getElementById('answer');
+
+      if (input === expected) {
+        row.score += 1;
+        state.streak += 1;
+        if (row.bucket === 'learning' && row.score >= 1) row.bucket = 'learned';
+        else if (row.bucket === 'learned' && row.score >= 2) row.bucket = 'mastered';
+        promoteNewWord();
+        answer.textContent = `Correct: ${current.malay}`;
+        answer.className = 'answer good';
+      } else {
+        state.streak = 0;
+        row.score = 0;
+        if (row.bucket === 'mastered' || row.bucket === 'learned') row.bucket = 'learning';
+        answer.textContent = `Answer: ${current.malay}`;
+        answer.className = 'answer reveal';
+      }
+
+      phase = 'review';
+      document.getElementById('submit').textContent = 'Next';
+      save();
+      render();
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      localStorage.removeItem(key);
+      state = loadState();
+      current = null;
+      nextCard();
+    });
+
+    render();
+  </script>
+</body>
+</html>
